@@ -112,10 +112,10 @@
 </head>
 <body class="min-h-screen pb-16">
 
-    <!-- 頂部導覽列：最左上方顯示當日年月日與中原標準時間 -->
+    <!-- 頂部導覽列：最左上方顯示當日年月日、農曆與時間 -->
     <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b-4 border-[#EAE0CC] px-4 py-3 sm:px-6 shadow-sm">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
-            <!-- 左上方：日期與中原標準時間 -->
+            <!-- 左上方：日期與時間 -->
             <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-2xl border-2 border-[#A9DEF9] shadow-sm w-full md:w-auto justify-center md:justify-start">
                 <span class="text-2xl animate-wiggle">🐧</span>
                 <div>
@@ -140,11 +140,11 @@
 
             <!-- 右側快速分類切換標籤 -->
             <div class="flex flex-wrap justify-center gap-2 w-full md:w-auto">
-                <button onclick="scrollToSection('sec-daily')" class="cute-btn bg-[#D0F4DE] hover:bg-[#b8eccd] text-[#2D6A4F] font-bold px-3 py-2 rounded-xl text-sm sm:text-base border-2 border-[#95D5B2]">
-                    <i class="fa-solid fa-sun mr-1"></i>每日必要
-                </button>
                 <button onclick="scrollToSection('sec-urgent')" class="cute-btn bg-[#FFD6E0] hover:bg-[#ffc2d1] text-[#A4133C] font-bold px-3 py-2 rounded-xl text-sm sm:text-base border-2 border-[#FFB3C6]">
                     <i class="fa-solid fa-triangle-exclamation mr-1"></i>緊急處理
+                </button>
+                <button onclick="scrollToSection('sec-daily')" class="cute-btn bg-[#D0F4DE] hover:bg-[#b8eccd] text-[#2D6A4F] font-bold px-3 py-2 rounded-xl text-sm sm:text-base border-2 border-[#95D5B2]">
+                    <i class="fa-solid fa-sun mr-1"></i>每日必要
                 </button>
                 <button onclick="scrollToSection('sec-repeat')" class="cute-btn bg-[#A9DEF9] hover:bg-[#8fd3f7] text-[#1D3557] font-bold px-3 py-2 rounded-xl text-sm sm:text-base border-2 border-[#72C2EE]">
                     <i class="fa-solid fa-rotate mr-1"></i>重複＆課本
@@ -161,8 +161,7 @@
 
         <!-- 區塊一：當日重要行程提醒（依重要程度排序） & 緊急處理區 -->
         <section id="sec-urgent" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- 左側 (7欄)：當日重要行程提醒（自動依重要程度排序） -->
+            <!-- 左側 (7欄)：當日重要行程提醒 -->
             <div class="lg:col-span-7 crayon-card p-5 sm:p-6 bg-[#FFFDF8] border-[#FFD6E0]">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b-2 border-dashed border-[#FFD6E0] pb-3">
                     <h2 class="text-xl sm:text-2xl font-black text-[#A4133C] flex items-center gap-2">
@@ -173,11 +172,7 @@
                         <i class="fa-solid fa-arrow-down-wide-short mr-1"></i>重新排序
                     </button>
                 </div>
-
-                <!-- 提醒事項列表 -->
-                <div id="priority-reminders-list" class="space-y-3 max-h-[280px] overflow-y-auto pr-1">
-                    <!-- JS 動態生成 -->
-                </div>
+                <div id="priority-reminders-list" class="space-y-3 max-h-[280px] overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 右側 (5欄)：緊急事情輸入區 -->
@@ -208,6 +203,217 @@
             </div>
         </section>
 
+        <!-- 區塊二：每日必要（聯絡簿回家功課公告區 + 導師上課小法寶） -->
+        <section id="sec-daily" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 左側 (7欄)：每日聯絡簿 -->
+            <div class="lg:col-span-7 crayon-card p-5 sm:p-6 bg-[#F4FBF7] border-[#B7E4C7]">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b-2 border-dashed border-[#B7E4C7] pb-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-[#2D6A4F] flex items-center gap-2">
+                        <span class="text-2xl">📝</span>
+                        每日聯絡簿（回家功課）
+                    </h2>
+                    <div class="flex gap-2">
+                        <button onclick="saveHomeworkToHistory()" class="cute-btn bg-[#FFF3C4] hover:bg-[#ffe899] text-[#7F5539] font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-[#F3D58D]">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i>儲存今日紀錄
+                        </button>
+                        <button onclick="copyHomework()" class="cute-btn bg-[#52B788] hover:bg-[#40916C] text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-[#2D6A4F]">
+                            <i class="fa-regular fa-copy mr-1"></i>複製給家長
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 常用範本快捷鍵 -->
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                    <button onclick="quickAddHomework('國語乙本 第＿課生字')" class="text-xs font-bold bg-white hover:bg-[#D0F4DE] text-[#2D6A4F] px-2.5 py-1 rounded-full border border-[#95D5B2]">+ 國乙本生字</button>
+                    <button onclick="quickAddHomework('數學練習簿 P.＿ ~ ＿')" class="text-xs font-bold bg-white hover:bg-[#D0F4DE] text-[#2D6A4F] px-2.5 py-1 rounded-full border border-[#95D5B2]">+ 數習 P.</button>
+                    <button onclick="quickAddHomework('明天穿體育服與運動鞋')" class="text-xs font-bold bg-white hover:bg-[#D0F4DE] text-[#2D6A4F] px-2.5 py-1 rounded-full border border-[#95D5B2]">+ 穿體育服</button>
+                    <button onclick="quickAddHomework('記得帶水壺與衛生紙')" class="text-xs font-bold bg-white hover:bg-[#D0F4DE] text-[#2D6A4F] px-2.5 py-1 rounded-full border border-[#95D5B2]">+ 帶水壺衛生紙</button>
+                    <button onclick="quickAddHomework('請家長協助簽名確認')" class="text-xs font-bold bg-white hover:bg-[#D0F4DE] text-[#2D6A4F] px-2.5 py-1 rounded-full border border-[#95D5B2]">+ 簽名確認</button>
+                </div>
+
+                <!-- 新增功課輸入框 -->
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="homework-input" placeholder="輸入回家功課項目..." 
+                        onkeydown="if(event.key==='Enter') addHomework()"
+                        class="flex-1 px-4 py-2.5 rounded-2xl border-2 border-[#95D5B2] focus:outline-none focus:border-[#2D6A4F] font-bold bg-white">
+                    <button onclick="addHomework()" class="cute-btn bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-black px-5 py-2.5 rounded-2xl">
+                        新增
+                    </button>
+                </div>
+
+                <!-- 今日功課清單 -->
+                <ul id="homework-list" class="space-y-2.5 mb-4"></ul>
+
+                <!-- 歷史聯絡簿紀錄切換按鈕與面板 -->
+                <div class="border-t-2 border-dashed border-[#B7E4C7] pt-3">
+                    <button onclick="toggleHomeworkHistory()" class="text-sm font-black text-[#2D6A4F] hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span id="history-toggle-text">查看歷史聯絡簿紀錄</span>
+                    </button>
+                    <div id="homework-history-panel" class="hidden mt-3 space-y-2 max-h-[200px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- 右側 (5欄)：導師上課小法寶（隨機抽號碼、倒數計時、出缺席） -->
+            <div class="lg:col-span-5 crayon-card p-5 sm:p-6 bg-[#FFFDF8] border-[#F3D58D] space-y-4">
+                <h2 class="text-xl sm:text-2xl font-black text-[#7F5539] flex items-center gap-2 border-b-2 border-dashed border-[#F3D58D] pb-3">
+                    <span class="text-2xl">🧰</span>
+                    導師上課小法寶
+                </h2>
+
+                <!-- 1. 課堂隨機抽號碼 -->
+                <div class="bg-[#FFF9DB] p-3.5 rounded-2xl border-2 border-[#FFE066]">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                        <span class="font-black text-[#7F5539] text-sm"><i class="fa-solid fa-dice mr-1"></i>課堂隨機抽號碼</span>
+                        <div class="flex items-center gap-1 text-xs font-bold text-[#7F5539] bg-white px-2 py-0.5 rounded-full border border-[#F3D58D]">
+                            <span>1 ~</span>
+                            <input type="number" id="lucky-total-input" value="28" min="1" max="99" onchange="syncClassSize(this.value)" class="w-10 text-center font-black outline-none">
+                            <span>號</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <div id="lucky-number" class="w-14 h-14 bg-white rounded-2xl border-2 border-[#F4A261] flex items-center justify-center text-2xl font-black text-[#E76F51] shadow-inner">?</div>
+                        <button onclick="pickLuckyStudent()" class="cute-btn flex-1 bg-[#F4A261] hover:bg-[#e76f51] text-white font-black py-3 rounded-2xl border-2 border-[#D6823F]">
+                            ✨ 抽一位小幫手！
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-center text-xs font-bold text-[#7F5539]">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" id="no-repeat-checkbox" checked class="accent-[#F4A261]">
+                            避免重複抽到
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span id="picked-count-text">已抽：0 / 28</span>
+                            <button onclick="resetPickedStudents()" class="underline hover:text-[#E76F51]">重設</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 小考 / 討論倒數計時器 -->
+                <div class="bg-[#F0F9FF] p-3.5 rounded-2xl border-2 border-[#A9DEF9]">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-black text-[#1D3557] text-sm"><i class="fa-solid fa-stopwatch mr-1"></i>小考 / 活動倒數計時</span>
+                        <div class="flex gap-1">
+                            <button onclick="setTimer(60)" class="text-xs font-bold bg-white px-2 py-0.5 rounded-lg border border-[#A9DEF9]">1分</button>
+                            <button onclick="setTimer(300)" class="text-xs font-bold bg-white px-2 py-0.5 rounded-lg border border-[#A9DEF9]">5分</button>
+                            <button onclick="setTimer(600)" class="text-xs font-bold bg-white px-2 py-0.5 rounded-lg border border-[#A9DEF9]">10分</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="timer-display" class="text-3xl font-black text-[#1D3557] tracking-wider bg-white px-4 py-1.5 rounded-xl border-2 border-[#A9DEF9]">05:00</div>
+                        <div class="flex gap-1.5">
+                            <button id="timer-toggle-btn" onclick="toggleTimer()" class="cute-btn bg-[#457B9D] hover:bg-[#366482] text-white font-black px-4 py-2 rounded-xl text-sm">開始</button>
+                            <button onclick="resetTimer()" class="cute-btn bg-white text-[#1D3557] font-bold px-3 py-2 rounded-xl text-sm border border-[#A9DEF9]">歸零</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 今日出缺席人數快記 -->
+                <div class="bg-[#FFF0F3] p-3.5 rounded-2xl border-2 border-[#FFB3C6] flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-1.5 font-black text-[#A4133C] text-sm">
+                        <i class="fa-solid fa-clipboard-user"></i>
+                        <span>應到：</span>
+                        <input type="number" id="total-students-input" value="28" min="1" max="99" onchange="syncClassSize(this.value)" class="w-12 text-center bg-white rounded-lg border-2 border-[#FFB3C6] py-0.5 font-black">
+                        <span>人</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-bold">
+                        <span class="text-[#C9184A]">請假：</span>
+                        <input type="number" id="absent-students-input" value="0" min="0" onchange="updateAttendance()" class="w-12 text-center bg-white rounded-lg border-2 border-[#FFB3C6] py-0.5 font-black">
+                        <span class="bg-white border border-[#95D5B2] text-[#2D6A4F] font-black px-2.5 py-0.5 rounded-full">實到 <span id="present-count">28</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊三：重複＆課本（國語/數學電子課本 PDF + 學校行事曆 PDF 與下週行程預告） -->
+        <section id="sec-repeat" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 左側 (5欄)：電子課本 PDF 區 -->
+            <div class="lg:col-span-5 crayon-card p-5 sm:p-6 bg-[#F0F9FF] border-[#A9DEF9] space-y-4">
+                <h2 class="text-xl sm:text-2xl font-black text-[#1D3557] flex items-center gap-2 border-b-2 border-dashed border-[#A9DEF9] pb-3">
+                    <span class="text-2xl">📚</span>
+                    電子課本 PDF 放置區
+                </h2>
+
+                <!-- 國語科 -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-[#FFB3C6]">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-black text-[#A4133C] text-lg">📖 國語科課本</span>
+                        <label class="cute-btn cursor-pointer bg-[#FFD6E0] hover:bg-[#ffc2d1] text-[#A4133C] font-bold px-3 py-1 rounded-xl text-xs border border-[#FFB3C6]">
+                            <i class="fa-solid fa-upload mr-1"></i>上傳 PDF
+                            <input type="file" accept=".pdf" class="file-upload-input" onchange="handlePdfUpload(event, 'chinese')">
+                        </label>
+                    </div>
+                    <div id="chinese-pdf-status" class="text-xs font-bold text-gray-400">尚未上傳國語科 PDF 檔案</div>
+                </div>
+
+                <!-- 數學科 -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-[#A9DEF9]">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-black text-[#1D3557] text-lg">🔢 數學科課本</span>
+                        <label class="cute-btn cursor-pointer bg-[#A9DEF9] hover:bg-[#8fd3f7] text-[#1D3557] font-bold px-3 py-1 rounded-xl text-xs border border-[#72C2EE]">
+                            <i class="fa-solid fa-upload mr-1"></i>上傳 PDF
+                            <input type="file" accept=".pdf" class="file-upload-input" onchange="handlePdfUpload(event, 'math')">
+                        </label>
+                    </div>
+                    <div id="math-pdf-status" class="text-xs font-bold text-gray-400">尚未上傳數學科 PDF 檔案</div>
+                </div>
+            </div>
+
+            <!-- 右側 (7欄)：學校行事曆 PDF ＆ 下週重要行程預告 -->
+            <div class="lg:col-span-7 crayon-card p-5 sm:p-6 bg-[#FAF5FF] border-[#E4C1F9]">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b-2 border-dashed border-[#E4C1F9] pb-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-[#5A189A] flex items-center gap-2">
+                        <span class="text-2xl">📅</span>
+                        學校行事曆 ＆ 下週行程預告
+                    </h2>
+                    <label class="cute-btn cursor-pointer bg-[#E4C1F9] hover:bg-[#d8a7f5] text-[#5A189A] font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-[#C77DFF]">
+                        <i class="fa-solid fa-file-import mr-1"></i>匯入行事曆 PDF
+                        <input type="file" accept=".pdf" class="file-upload-input" onchange="handleCalendarPdf(event)">
+                    </label>
+                </div>
+
+                <div id="calendar-pdf-info" class="hidden flex items-center justify-between bg-white px-4 py-2 rounded-xl border-2 border-[#C77DFF] mb-4">
+                    <span id="calendar-filename" class="text-sm font-bold text-[#5A189A] truncate"></span>
+                    <button id="open-cal-pdf-btn" class="cute-btn bg-[#5A189A] text-white text-xs font-bold px-3 py-1 rounded-lg ml-2 whitespace-nowrap">開啟預覽</button>
+                </div>
+
+                <!-- 手動新增行程預告 -->
+                <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                    <input type="date" id="event-date-input" class="px-3 py-2 rounded-xl border-2 border-[#E4C1F9] font-bold text-sm bg-white">
+                    <input type="text" id="event-title-input" placeholder="輸入行程名稱（例如：校外教學、期中考）..." 
+                        onkeydown="if(event.key==='Enter') addUpcomingEvent()"
+                        class="flex-1 px-4 py-2 rounded-xl border-2 border-[#E4C1F9] font-bold text-sm bg-white">
+                    <button onclick="addUpcomingEvent()" class="cute-btn bg-[#9D4EDD] hover:bg-[#7B2CBF] text-white font-black px-4 py-2 rounded-xl text-sm whitespace-nowrap">
+                        新增行程
+                    </button>
+                </div>
+
+                <!-- 行程預告清單 -->
+                <div id="upcoming-events-list" class="space-y-2.5 max-h-[220px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- 區塊四：班級相簿與影片牆 -->
+        <section id="sec-album" class="crayon-card p-5 sm:p-6 bg-[#FFFDF8] border-[#EAE0CC]">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b-2 border-dashed border-[#EAE0CC] pb-3">
+                <h2 class="text-xl sm:text-2xl font-black text-warmText flex items-center gap-2">
+                    <span class="text-2xl">📸</span>
+                    班級快樂相簿 ＆ 影片牆
+                </h2>
+                <label class="cute-btn cursor-pointer bg-[#FFF3C4] hover:bg-[#ffe899] text-[#7F5539] font-black px-4 py-2 rounded-xl text-sm border-2 border-[#F3D58D]">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i>上傳照片 / 影片
+                    <input type="file" accept="image/*,video/*" multiple class="file-upload-input" onchange="handleAlbumUpload(event)">
+                </label>
+            </div>
+
+            <div id="album-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div class="bg-[#FFFDF5] rounded-2xl p-2 border-2 border-[#EAE0CC] shadow-sm text-center flex flex-col items-center justify-center min-h-[160px] text-gray-400">
+                    <i class="fa-regular fa-images text-3xl mb-2"></i>
+                    <p class="font-bold text-xs">點擊右上角按鈕<br>記錄班級美好回憶！</p>
+                </div>
+            </div>
+        </section>
+
         <!-- 區塊五：課堂秩序與整潔小工具（小組集點板 & 班級功課表釘選） -->
         <section id="sec-classroom" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- 左側 (7欄)：小組星星集點板 -->
@@ -222,9 +428,7 @@
                     </button>
                 </div>
 
-                <div id="group-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <!-- JS 動態生成 1~6 組 -->
-                </div>
+                <div id="group-scoreboard" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             </div>
 
             <!-- 右側 (5欄)：班級功課表圖片釘選 -->
@@ -256,7 +460,7 @@
 
     </main>
 
-    <!-- 可愛公告生成器 Modal (依照使用者上傳的企鵝手繪風格設計) -->
+    <!-- 可愛公告生成器 Modal -->
     <div id="poster-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="modal-enter bg-cream w-full max-w-4xl rounded-3xl border-4 border-[#F3D58D] shadow-2xl p-5 sm:p-6 max-h-[95vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4 border-b-2 border-dashed border-[#EAE0CC] pb-3">
@@ -284,6 +488,10 @@
                             <input id="p-time" type="text" value="08:40 - 12:00" class="w-full px-3 py-2 rounded-xl border-2 border-[#EAE0CC] font-bold">
                         </div>
                     </div>
+                    <div>
+                        <label class="block font-black text-warmText mb-1">4. 活動內容</label>
+                        <input id="p-content" type="text" value="注音符號 加強練習" class="w-full px-3 py-2 rounded-xl border-2 border-[#EAE0CC] font-bold">
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block font-black text-warmText mb-1">5. 參加對象</label>
@@ -309,8 +517,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block font-black text-warmText mb-1">8. 想提醒家長的補充重點（AI會幫您潤飾得溫暖清晰）</label>
-                        <textarea id="p-raw-msg" rows="3" class="w-full px-3 py-2 rounded-xl border-2 border-[#EAE0CC] font-bold" placeholder="例如：希望家長協助讓孩子穩固注音，有意願請告訴老師，後續發調查表。">希望家長協助讓孩子在注音學習上更穩固，有意願的家長請告訴老師，後續會提供正式調查表。</textarea>
+                        <label class="block font-black text-warmText mb-1">8. 想提醒家長的補充重點</label>
+                        <textarea id="p-raw-msg" rows="3" class="w-full px-3 py-2 rounded-xl border-2 border-[#EAE0CC] font-bold">希望家長協助讓孩子在注音學習上更穩固，有意願的家長請告訴老師，後續會提供正式調查表。</textarea>
                     </div>
 
                     <button id="ai-polish-btn" onclick="generateCuteAnnouncement()" class="cute-btn w-full bg-[#FF85A1] hover:bg-[#ff6b8d] text-white font-black text-lg py-3 rounded-2xl border-2 border-[#E05777]">
@@ -318,17 +526,14 @@
                     </button>
                 </div>
 
-                <!-- 右側：企鵝手繪風格預覽卡片（比照您上傳的圖片排版） -->
+                <!-- 右側：企鵝手繪風格預覽卡片 -->
                 <div class="flex flex-col gap-3">
-                    <!-- 圖片匯出區域：只包含海報本身，不包含操作按鈕 -->
                     <div id="poster-capture-area" class="bg-[#FFFDF5] border-4 border-[#A9DEF9] rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-inner flex flex-col justify-between">
-                        <!-- 可愛裝飾企鵝與星星 -->
                         <div class="absolute top-2 right-3 text-4xl animate-wiggle">🐧</div>
                         <div class="absolute top-12 right-12 text-xl text-yellow-400">✨</div>
                         <div class="absolute bottom-2 left-3 text-4xl animate-float">🐧</div>
                         <div class="absolute bottom-8 left-12 text-lg text-yellow-400">⭐</div>
 
-                        <!-- 標題雲朵 -->
                         <div class="text-center mb-4 relative z-10 pr-8">
                             <div id="prev-title-cloud" class="inline-block bg-[#E8F4FD] border-2 border-dashed border-[#8ECAE6] rounded-full px-5 py-2 shadow-sm">
                                 <span id="prev-badge" class="text-sm font-black text-[#E63946] bg-white px-2 py-0.5 rounded-md mr-1 border border-[#FFB3C6]">📢 重要提醒</span>
@@ -336,9 +541,7 @@
                             </div>
                         </div>
 
-                        <!-- 內文兩欄排版（緊湊、明顯、字體適中） -->
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center relative z-10 bg-white/60 rounded-2xl p-3 border-2 border-[#EAE0CC]/50">
-                            <!-- 左側欄位：日期、時間、內容、對象 -->
                             <div class="sm:col-span-5 space-y-2.5 text-sm sm:text-base border-b-2 sm:border-b-0 sm:border-r-2 border-dashed border-[#EAE0CC] pb-3 sm:pb-0 sm:pr-3">
                                 <div class="flex flex-col gap-0.5">
                                     <span class="self-start bg-[#FFD6E0] text-[#5C4D42] font-black px-2.5 py-0.5 rounded-full text-xs">📅 活動日期</span>
@@ -358,7 +561,6 @@
                                 </div>
                             </div>
 
-                            <!-- 右側欄位：溫暖潤飾內文與粉紅提醒框 -->
                             <div class="sm:col-span-7 flex flex-col gap-2.5 justify-center">
                                 <div class="bg-[#FFF9DB] border-2 border-dashed border-[#FFE066] rounded-2xl p-3 text-base font-bold text-warmText leading-snug shadow-sm">
                                     <p id="prev-body">這次的學習扶助課程，將進行 <span class="highlighter-pink">注音加強練習</span>，希望家長們能協助，一同讓孩子在注音學習上更穩固喔！</p>
@@ -370,10 +572,9 @@
                         </div>
                     </div>
 
-                    <!-- 獨立分離的兩個輸出功能按鈕 -->
                     <div class="flex flex-wrap justify-end gap-2 relative z-10">
-                        <button id="download-poster-btn" onclick="generateAIPosterImage()" class="cute-btn bg-[#457B9D] hover:bg-[#366482] text-white text-sm font-black px-4 py-2 rounded-xl border-2 border-[#1D3557]">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>AI 生成圖文並茂可愛圖片
+                        <button id="download-poster-btn" onclick="downloadPosterImage()" class="cute-btn bg-[#457B9D] hover:bg-[#366482] text-white text-sm font-black px-4 py-2 rounded-xl border-2 border-[#1D3557]">
+                            <i class="fa-solid fa-download mr-1.5"></i>下載可愛圖片海報
                         </button>
                         <button onclick="copyPosterText()" class="cute-btn bg-[#52B788] hover:bg-[#40916C] text-white text-sm font-black px-4 py-2 rounded-xl border-2 border-[#2D6A4F]">
                             <i class="fa-regular fa-copy mr-1.5"></i>複製純文字通知
@@ -384,67 +585,25 @@
         </div>
     </div>
 
-    <!-- AI 生成圖文並茂可愛海報預覽 Modal -->
-    <div id="ai-image-modal" class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="modal-enter bg-cream w-full max-w-3xl rounded-3xl border-4 border-[#A9DEF9] shadow-2xl p-5 sm:p-6">
-            <div class="flex justify-between items-center mb-4 border-b-2 border-dashed border-[#EAE0CC] pb-3">
-                <h3 class="text-xl sm:text-2xl font-black text-[#1D3557] flex items-center gap-2">
-                    <span class="text-2xl">🎨</span>
-                    專屬可愛手繪圖文海報
-                </h3>
-                <button onclick="closeAiImageModal()" class="w-9 h-9 rounded-full bg-[#FFD6E0] text-[#A4133C] font-black hover:bg-[#ffb3c6]">✕</button>
-            </div>
-
-            <!-- 載入中狀態 -->
-            <div id="ai-image-loading" class="py-16 flex flex-col items-center justify-center gap-4">
-                <div class="text-6xl animate-bounce">🐧</div>
-                <p class="text-lg font-black text-[#1D3557]">AI 小畫家正在幫您手繪圖文並茂的可愛海報...</p>
-                <p class="text-sm font-bold text-gray-500">正在加上色鉛筆線條、小星星與可愛插圖，請稍候約 5~10 秒 ✨</p>
-            </div>
-
-            <!-- 生成完成後的圖片展示區 -->
-            <div id="ai-image-result-area" class="hidden space-y-4">
-                <div class="rounded-2xl overflow-hidden border-4 border-[#EAE0CC] shadow-inner bg-white">
-                    <img id="ai-generated-img" src="" alt="AI 生成的可愛公告海報" class="w-full h-auto object-contain">
-                </div>
-                <div class="flex flex-wrap justify-end gap-3">
-                    <button onclick="generateAIPosterImage()" class="cute-btn bg-[#FFF3C4] hover:bg-[#ffe899] text-[#7F5539] font-black px-4 py-2.5 rounded-xl border-2 border-[#F3D58D]">
-                        <i class="fa-solid fa-rotate mr-1.5"></i>換一張風格重畫
-                    </button>
-                    <button onclick="downloadGeneratedAiImage()" class="cute-btn bg-[#457B9D] hover:bg-[#366482] text-white font-black px-5 py-2.5 rounded-xl border-2 border-[#1D3557]">
-                        <i class="fa-solid fa-download mr-1.5"></i>下載這張可愛海報
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 可愛訊息提示框 (取代 alert) -->
+    <!-- 可愛訊息提示框 -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#5C4D42] text-white font-bold px-5 py-3 rounded-2xl shadow-xl border-2 border-[#FFF3C4] flex items-center gap-2 text-base">
         <span id="toast-icon">✨</span>
         <span id="toast-msg">訊息</span>
     </div>
 
     <script>
-        // --- 1. 即時更新日期與中原標準時間 (CST) ---
+        // --- 1. 即時更新日期、農曆與時間 ---
         function updateClock() {
             const now = new Date();
-            // 強制以台北時區 (中原標準時間) 顯示
             const dateOptions = { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' };
             const timeOptions = { timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
             
-            const dateStr = now.toLocaleDateString('zh-TW', dateOptions);
-            const timeStr = now.toLocaleTimeString('zh-TW', timeOptions);
-            
-            document.getElementById('current-date').textContent = `今天是 ${dateStr}`;
-            document.getElementById('current-time').textContent = `時間 ${timeStr}`;
+            document.getElementById('current-date').textContent = `今天是 ${now.toLocaleDateString('zh-TW', dateOptions)}`;
+            document.getElementById('current-time').textContent = `時間 ${now.toLocaleTimeString('zh-TW', timeOptions)}`;
 
-            // 使用瀏覽器內建的農曆曆法轉換
             try {
                 const lunarParts = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
-                    timeZone: 'Asia/Taipei',
-                    month: 'long',
-                    day: 'numeric'
+                    timeZone: 'Asia/Taipei', month: 'long', day: 'numeric'
                 }).formatToParts(now);
                 const monthPart = lunarParts.find(p => p.type === 'month')?.value || '';
                 const dayPart = lunarParts.find(p => p.type === 'day')?.value || '';
@@ -456,8 +615,7 @@
                     '21': '廿一', '22': '廿二', '23': '廿三', '24': '廿四', '25': '廿五',
                     '26': '廿六', '27': '廿七', '28': '廿八', '29': '廿九', '30': '三十'
                 };
-                const lunarDayStr = dayMap[dayPart] || dayPart;
-                document.getElementById('current-lunar').textContent = `農曆 ${monthPart}${lunarDayStr}`;
+                document.getElementById('current-lunar').textContent = `農曆 ${monthPart}${dayMap[dayPart] || dayPart}`;
             } catch (e) {
                 document.getElementById('current-lunar').textContent = '';
             }
@@ -465,12 +623,11 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // 平滑捲動到指定區塊
         function scrollToSection(id) {
-            document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        // 可愛 Toast 提示訊息
         function showToast(msg, icon = '✨') {
             const toast = document.getElementById('toast');
             document.getElementById('toast-icon').textContent = icon;
@@ -479,7 +636,16 @@
             setTimeout(() => toast.classList.add('hidden'), 2800);
         }
 
-        // --- 2. 當日重要行程提醒（依重要度排序）與緊急事情輸入 ---
+        function copyToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+
+        // --- 2. 瀏覽器自動存檔 Keys ---
         const STORAGE_KEY_REMINDERS = 'teacher_dashboard_reminders_v1';
         const STORAGE_KEY_HOMEWORKS = 'teacher_dashboard_homeworks_v1';
         const STORAGE_KEY_HW_HISTORY = 'teacher_dashboard_hw_history_v1';
@@ -488,6 +654,22 @@
         const STORAGE_KEY_UPCOMING = 'teacher_dashboard_upcoming_v1';
         const STORAGE_KEY_GROUPS = 'teacher_dashboard_groups_v1';
         const STORAGE_KEY_TIMETABLE = 'teacher_dashboard_timetable_v1';
+
+        let reminders = [
+            { id: 1, text: '聯絡學務處確認校外教學保險名單', level: 3, done: false },
+            { id: 2, text: '午休時間批改國語習作第 8 課', level: 2, done: false },
+            { id: 3, text: '提醒衛生股長記得倒資源回收', level: 1, done: false }
+        ];
+        let homeworks = ['國語乙本 第 8 課生字', '數學練習簿 P.34 ~ 35', '帶直笛與彩色筆'];
+        let homeworkHistory = [];
+        let totalStudents = 28;
+        let pickedStudents = [];
+        let upcomingEvents = [
+            { id: 1, date: getRelativeDateStr(3), title: '班級健康檢查（記得帶健保卡）' },
+            { id: 2, date: getRelativeDateStr(7), title: '下週二全校升旗典禮 & 穿團服' }
+        ];
+        let groupScores = [0, 0, 0, 0, 0, 0];
+
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY_REMINDERS, JSON.stringify(reminders));
@@ -495,62 +677,39 @@
                 localStorage.setItem(STORAGE_KEY_CLASS_SIZE, String(totalStudents));
                 const absentVal = document.getElementById('absent-students-input')?.value || '0';
                 localStorage.setItem(STORAGE_KEY_ABSENT, String(absentVal));
-            } catch (e) {
-                console.warn('無法儲存至瀏覽器', e);
-            }
+            } catch (e) { console.warn('無法儲存至瀏覽器', e); }
         }
 
         function loadData() {
             try {
                 const savedReminders = localStorage.getItem(STORAGE_KEY_REMINDERS);
                 if (savedReminders) reminders = JSON.parse(savedReminders);
-
                 const savedHomeworks = localStorage.getItem(STORAGE_KEY_HOMEWORKS);
                 if (savedHomeworks) homeworks = JSON.parse(savedHomeworks);
-
                 const savedClassSize = localStorage.getItem(STORAGE_KEY_CLASS_SIZE);
                 if (savedClassSize) {
                     const size = Math.max(1, parseInt(savedClassSize) || 28);
                     totalStudents = size;
-                    const luckyEl = document.getElementById('lucky-total-input');
-                    const totalEl = document.getElementById('total-students-input');
-                    if (luckyEl) luckyEl.value = size;
-                    if (totalEl) totalEl.value = size;
+                    document.getElementById('lucky-total-input').value = size;
+                    document.getElementById('total-students-input').value = size;
                 }
-
                 const savedAbsent = localStorage.getItem(STORAGE_KEY_ABSENT);
-                if (savedAbsent !== null) {
-                    const absentEl = document.getElementById('absent-students-input');
-                    if (absentEl) absentEl.value = savedAbsent;
-                }
-            } catch (e) {
-                console.warn('讀取存檔失敗', e);
-            }
+                if (savedAbsent !== null) document.getElementById('absent-students-input').value = savedAbsent;
+            } catch (e) { console.warn('讀取存檔失敗', e); }
         }
 
-        let reminders = [
-            { id: 1, text: '聯絡學務處確認校外教學保險名單', level: 3, done: false },
-            { id: 2, text: '午休時間批改國語習作第 8 課', level: 2, done: false },
-            { id: 3, text: '提醒衛生股長記得倒資源回收', level: 1, done: false }
-        ];
-
+        // --- 3. 重要行程提醒 ---
         function sortAndRenderReminders() {
-            // 依照未完成優先、重要程度高到低排序
-            reminders.sort((a, b) => {
-                if (a.done !== b.done) return a.done ? 1 : -1;
-                return b.level - a.level;
-            });
-
+            reminders.sort((a, b) => (a.done !== b.done ? (a.done ? 1 : -1) : b.level - a.level));
             const container = document.getElementById('priority-reminders-list');
             container.innerHTML = '';
-
             if (reminders.length === 0) {
                 container.innerHTML = `<p class="text-center text-gray-400 font-bold py-6">太棒了！今天的行程都處理完囉 🎉</p>`;
+                saveData();
                 return;
             }
-
             reminders.forEach(item => {
-                let badge = '';
+                let badge = '<span class="bg-[#74C69D] text-white text-xs font-black px-2 py-0.5 rounded-full">🌱 一般</span>';
                 let bgClass = 'bg-white border-[#EAE0CC]';
                 if (item.level === 3) {
                     badge = '<span class="bg-[#FF4D6D] text-white text-xs font-black px-2 py-0.5 rounded-full">🔥 超急</span>';
@@ -558,10 +717,7 @@
                 } else if (item.level === 2) {
                     badge = '<span class="bg-[#F4A261] text-white text-xs font-black px-2 py-0.5 rounded-full">⭐ 重要</span>';
                     bgClass = 'bg-[#FFF8DC] border-[#F3D58D]';
-                } else {
-                    badge = '<span class="bg-[#74C69D] text-white text-xs font-black px-2 py-0.5 rounded-full">🌱 一般</span>';
                 }
-
                 const el = document.createElement('div');
                 el.className = `flex items-center justify-between gap-2 p-3 rounded-2xl border-2 ${bgClass} ${item.done ? 'opacity-50' : ''}`;
                 el.innerHTML = `
@@ -578,100 +734,43 @@
             });
             saveData();
         }
-
         function addUrgentTask() {
             const input = document.getElementById('urgent-input');
-            const level = parseInt(document.getElementById('urgent-level').value);
             const text = input.value.trim();
             if (!text) return showToast('請先輸入事情內容喔！', '💡');
-
-            reminders.push({ id: Date.now(), text, level, done: false });
+            reminders.push({ id: Date.now(), text, level: parseInt(document.getElementById('urgent-level').value), done: false });
             input.value = '';
             sortAndRenderReminders();
             showToast('已加入並依重要程度排序完成！', '🚨');
         }
+        function toggleReminder(id) { const t = reminders.find(r => r.id === id); if (t) t.done = !t.done; sortAndRenderReminders(); }
+        function deleteReminder(id) { reminders = reminders.filter(r => r.id !== id); sortAndRenderReminders(); }
 
-        function toggleReminder(id) {
-            const target = reminders.find(r => r.id === id);
-            if (target) target.done = !target.done;
-            sortAndRenderReminders();
-        }
-
-        function deleteReminder(id) {
-            reminders = reminders.filter(r => r.id !== id);
-            sortAndRenderReminders();
-        }
-
-        // --- 3. 每日聯絡簿（回家功課） ---
-        let homeworks = [
-            '國語乙本 第 8 課生字',
-            '數學練習簿 P.34 ~ 35',
-            '帶直笛與彩色筆'
-        ];
-        let homeworkHistory = [];
-
-        function loadHomeworkHistory() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_HW_HISTORY);
-                if (saved) homeworkHistory = JSON.parse(saved);
-            } catch (e) {
-                console.warn('讀取歷史聯絡簿失敗', e);
-            }
-        }
-
-        function persistHomeworkHistory() {
-            try {
-                localStorage.setItem(STORAGE_KEY_HW_HISTORY, JSON.stringify(homeworkHistory));
-            } catch (e) {
-                console.warn('儲存歷史聯絡簿失敗', e);
-            }
-        }
-
-        function quickAddHomework(text) {
-            const input = document.getElementById('homework-input');
-            input.value = text;
-            input.focus();
-            showToast('已帶入範本，修改好按新增就可以囉！', '⚡');
-        }
-
+        // --- 4. 每日聯絡簿 & 歷史紀錄 ---
+        function loadHomeworkHistory() { try { const s = localStorage.getItem(STORAGE_KEY_HW_HISTORY); if (s) homeworkHistory = JSON.parse(s); } catch (e) {} }
+        function persistHomeworkHistory() { try { localStorage.setItem(STORAGE_KEY_HW_HISTORY, JSON.stringify(homeworkHistory)); } catch (e) {} }
+        function quickAddHomework(text) { const i = document.getElementById('homework-input'); i.value = text; i.focus(); showToast('已帶入範本！', '⚡'); }
         function toggleHomeworkHistory() {
-            const panel = document.getElementById('homework-history-panel');
-            const label = document.getElementById('history-toggle-text');
-            panel.classList.toggle('hidden');
-            if (panel.classList.contains('hidden')) {
-                label.textContent = '查看歷史聯絡簿紀錄';
-            } else {
-                label.textContent = '收合歷史聯絡簿紀錄';
-                renderHomeworkHistory();
-            }
+            const p = document.getElementById('homework-history-panel');
+            p.classList.toggle('hidden');
+            document.getElementById('history-toggle-text').textContent = p.classList.contains('hidden') ? '查看歷史聯絡簿紀錄' : '收合歷史聯絡簿紀錄';
+            if (!p.classList.contains('hidden')) renderHomeworkHistory();
         }
-
         function saveHomeworkToHistory() {
             if (homeworks.length === 0) return showToast('目前沒有聯絡簿項目可以儲存喔！', '💡');
             const dateStr = document.getElementById('current-date').textContent.replace('今天是 ', '').trim();
-            const existingIdx = homeworkHistory.findIndex(item => item.date === dateStr);
+            const idx = homeworkHistory.findIndex(item => item.date === dateStr);
             const record = { date: dateStr, items: [...homeworks] };
-            if (existingIdx >= 0) {
-                homeworkHistory[existingIdx] = record;
-            } else {
-                homeworkHistory.unshift(record);
-            }
-            if (homeworkHistory.length > 14) homeworkHistory.pop(); // 最多保留 14 天
+            if (idx >= 0) homeworkHistory[idx] = record; else homeworkHistory.unshift(record);
+            if (homeworkHistory.length > 14) homeworkHistory.pop();
             persistHomeworkHistory();
             renderHomeworkHistory();
-            const panel = document.getElementById('homework-history-panel');
-            if (panel.classList.contains('hidden')) toggleHomeworkHistory();
+            if (document.getElementById('homework-history-panel').classList.contains('hidden')) toggleHomeworkHistory();
             showToast(`已儲存 ${dateStr} 的聯絡簿紀錄！`, '💾');
         }
-
         function renderHomeworkHistory() {
-            const panel = document.getElementById('homework-history-panel');
-            if (!panel) return;
-            panel.innerHTML = '';
-            if (homeworkHistory.length === 0) {
-                panel.innerHTML = `<p class="text-xs font-bold text-gray-400 text-center py-3">尚無歷史紀錄，點上方「儲存今日紀錄」就能留存喔！</p>`;
-                return;
-            }
+            const p = document.getElementById('homework-history-panel');
+            p.innerHTML = homeworkHistory.length === 0 ? `<p class="text-xs font-bold text-gray-400 text-center py-3">尚無歷史紀錄</p>` : '';
             homeworkHistory.forEach((record, idx) => {
                 const div = document.createElement('div');
                 div.className = 'bg-white p-2.5 rounded-xl border border-[#B7E4C7] text-xs';
@@ -683,702 +782,251 @@
                             <button onclick="deleteHistoryItem(${idx})" class="text-gray-400 hover:text-red-500 px-1"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
-                    <ul class="list-disc list-inside text-warmText font-bold space-y-0.5">
-                        ${record.items.map(i => `<li>${i}</li>`).join('')}
-                    </ul>
+                    <ul class="list-disc list-inside text-warmText font-bold space-y-0.5">${record.items.map(i => `<li>${i}</li>`).join('')}</ul>
                 `;
-                panel.appendChild(div);
+                p.appendChild(div);
             });
         }
-
         function copyHistoryItem(idx) {
-            const record = homeworkHistory[idx];
-            if (!record) return;
-            let text = `【${record.date} 回家功課】\n`;
-            record.items.forEach((hw, i) => text += `${i + 1}. ${hw}\n`);
-            copyToClipboard(text);
-            showToast(`已複製 ${record.date} 的聯絡簿！`, '📋');
+            const r = homeworkHistory[idx]; if (!r) return;
+            copyToClipboard(`【${r.date} 回家功課】\n` + r.items.map((hw, i) => `${i + 1}. ${hw}`).join('\n'));
+            showToast(`已複製 ${r.date} 的聯絡簿！`, '📋');
         }
-
-        function deleteHistoryItem(idx) {
-            homeworkHistory.splice(idx, 1);
-            persistHomeworkHistory();
-            renderHomeworkHistory();
-        }
-
+        function deleteHistoryItem(idx) { homeworkHistory.splice(idx, 1); persistHomeworkHistory(); renderHomeworkHistory(); }
         function renderHomework() {
             const list = document.getElementById('homework-list');
-            if (!list) return;
-            list.innerHTML = '';
-            if (homeworks.length === 0) {
-                list.innerHTML = `<li class="text-center text-gray-400 font-bold py-3">今日尚無回家功課項目</li>`;
-                saveData();
-                return;
-            }
+            list.innerHTML = homeworks.length === 0 ? `<li class="text-center text-gray-400 font-bold py-3">今日尚無回家功課項目</li>` : '';
             homeworks.forEach((hw, idx) => {
                 const li = document.createElement('li');
                 li.className = 'flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border-2 border-[#B7E4C7] shadow-sm';
-                li.innerHTML = `
-                    <div class="flex items-center gap-3 font-bold text-base sm:text-lg text-warmText">
-                        <span class="w-6 h-6 rounded-full bg-[#52B788] text-white text-sm flex items-center justify-center font-black">${idx + 1}</span>
-                        <span>${hw}</span>
-                    </div>
-                    <button onclick="removeHomework(${idx})" class="text-gray-400 hover:text-red-500 px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
-                `;
+                li.innerHTML = `<div class="flex items-center gap-3 font-bold text-base sm:text-lg text-warmText"><span class="w-6 h-6 rounded-full bg-[#52B788] text-white text-sm flex items-center justify-center font-black">${idx + 1}</span><span>${hw}</span></div><button onclick="removeHomework(${idx})" class="text-gray-400 hover:text-red-500 px-2"><i class="fa-solid fa-xmark text-lg"></i></button>`;
                 list.appendChild(li);
             });
             saveData();
         }
-
-        function addHomework() {
-            const input = document.getElementById('homework-input');
-            const val = input.value.trim();
-            if (!val) return;
-            homeworks.push(val);
-            input.value = '';
-            renderHomework();
-            showToast('已新增聯絡簿項目！', '📝');
-        }
-
-        function removeHomework(idx) {
-            homeworks.splice(idx, 1);
-            renderHomework();
-        }
-
+        function addHomework() { const i = document.getElementById('homework-input'); if (!i.value.trim()) return; homeworks.push(i.value.trim()); i.value = ''; renderHomework(); showToast('已新增聯絡簿項目！', '📝'); }
+        function removeHomework(idx) { homeworks.splice(idx, 1); renderHomework(); }
         function copyHomework() {
             const dateStr = document.getElementById('current-date').textContent;
-            let text = `【${dateStr} 回家功課】\n`;
-            homeworks.forEach((hw, i) => text += `${i + 1}. ${hw}\n`);
-            text += `\n再請家長協助簽名確認，辛苦您了！💖`;
-            copyToClipboard(text);
-            showToast('已複製聯絡簿文字，可直接貼上 Line 群組！', '📋');
+            copyToClipboard(`【${dateStr} 回家功課】\n` + homeworks.map((hw, i) => `${i + 1}. ${hw}`).join('\n') + `\n\n再請家長協助簽名確認，辛苦您了！💖`);
+            showToast('已複製聯絡簿文字！', '📋');
         }
 
-        function copyToClipboard(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-        }
-
-        // --- 4. 導師小法寶：抽籤、倒數計時、出缺席 ---
-        let totalStudents = 28;
-        let pickedStudents = [];
-
-        function updatePickedCountUI() {
-            const el = document.getElementById('picked-count-text');
-            if (el) el.textContent = `已抽：${pickedStudents.length} / ${totalStudents}`;
-        }
-
-        function resetPickedStudents() {
-            pickedStudents = [];
-            document.getElementById('lucky-number').textContent = '?';
-            updatePickedCountUI();
-            showToast('已重設抽籤名單，可以重新開始抽囉！', '🔄');
-        }
-
+        // --- 5. 抽籤、倒數計時、出缺席 ---
+        function updatePickedCountUI() { document.getElementById('picked-count-text').textContent = `已抽：${pickedStudents.length} / ${totalStudents}`; }
+        function resetPickedStudents() { pickedStudents = []; document.getElementById('lucky-number').textContent = '?'; updatePickedCountUI(); showToast('已重設抽籤名單！', '🔄'); }
         function playDingDongSound() {
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return;
                 const ctx = new AudioCtx();
-                const playTone = (freq, startTime, duration) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, startTime);
-                    gain.gain.setValueAtTime(0.001, startTime);
-                    gain.gain.exponentialRampToValueAtTime(0.3, startTime + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(startTime);
-                    osc.stop(startTime + duration);
+                const playTone = (freq, start, dur) => {
+                    const osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.3, start + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(start); osc.stop(start + dur);
                 };
-                // 模擬可愛的「叮～咚～」兩聲
-                const now = ctx.currentTime;
-                playTone(784, now, 0.45);       // G5 (叮)
-                playTone(587.33, now + 0.35, 0.7); // D5 (咚)
-            } catch (e) {
-                console.warn('無法播放音效', e);
-            }
+                const now = ctx.currentTime; playTone(784, now, 0.45); playTone(587.33, now + 0.35, 0.7);
+            } catch (e) {}
         }
-
         function pickLuckyStudent() {
-            const noRepeat = document.getElementById('no-repeat-checkbox')?.checked;
-            let pool = [];
-            for (let i = 1; i <= totalStudents; i++) {
-                if (!noRepeat || !pickedStudents.includes(i)) {
-                    pool.push(i);
-                }
-            }
-
-            if (pool.length === 0) {
-                showToast('全班都抽過一輪囉！已幫您自動重設', '🎉');
-                pickedStudents = [];
-                pool = Array.from({ length: totalStudents }, (_, i) => i + 1);
-            }
-
+            const noRepeat = document.getElementById('no-repeat-checkbox').checked;
+            let pool = Array.from({ length: totalStudents }, (_, i) => i + 1).filter(n => !noRepeat || !pickedStudents.includes(n));
+            if (pool.length === 0) { showToast('全班都抽過一輪囉！已自動重設', '🎉'); pickedStudents = []; pool = Array.from({ length: totalStudents }, (_, i) => i + 1); }
             const finalNum = pool[Math.floor(Math.random() * pool.length)];
             const display = document.getElementById('lucky-number');
             let count = 0;
-            const interval = setInterval(() => {
+            const iv = setInterval(() => {
                 display.textContent = Math.floor(Math.random() * totalStudents) + 1;
-                count++;
-                if (count > 10) {
-                    clearInterval(interval);
-                    display.textContent = finalNum;
-                    if (noRepeat) {
-                        pickedStudents.push(finalNum);
-                        updatePickedCountUI();
-                    }
+                if (++count > 10) {
+                    clearInterval(iv); display.textContent = finalNum;
+                    if (noRepeat) { pickedStudents.push(finalNum); updatePickedCountUI(); }
                     showToast(`恭喜 ${finalNum} 號小朋友！`, '🎉');
                 }
             }, 60);
         }
-
-        let timerSeconds = 300;
-        let timerInterval = null;
-        function updateTimerDisplay() {
-            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-            const s = String(timerSeconds % 60).padStart(2, '0');
-            document.getElementById('timer-display').textContent = `${m}:${s}`;
-        }
-        function setTimer(sec) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerSeconds = sec;
-            document.getElementById('timer-toggle-btn').textContent = '開始';
-            updateTimerDisplay();
-        }
+        let timerSeconds = 300, timerInterval = null;
+        function updateTimerDisplay() { document.getElementById('timer-display').textContent = `${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`; }
+        function setTimer(sec) { clearInterval(timerInterval); timerInterval = null; timerSeconds = sec; document.getElementById('timer-toggle-btn').textContent = '開始'; updateTimerDisplay(); }
         function toggleTimer() {
             const btn = document.getElementById('timer-toggle-btn');
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-                btn.textContent = '繼續';
-            } else {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = '繼續'; }
+            else {
                 btn.textContent = '暫停';
                 timerInterval = setInterval(() => {
-                    if (timerSeconds > 0) {
-                        timerSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                        btn.textContent = '開始';
-                        playDingDongSound();
-                        showToast('叮咚！時間到囉，小朋友請停筆看老師！', '⏰');
-                    }
+                    if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+                    else { clearInterval(timerInterval); timerInterval = null; btn.textContent = '開始'; playDingDongSound(); showToast('叮咚！時間到囉！', '⏰'); }
                 }, 1000);
             }
         }
         function resetTimer() { setTimer(300); }
         function syncClassSize(val) {
-            const total = Math.max(1, parseInt(val) || 1);
-            totalStudents = total;
-
-            // 移除超過新總人數的已抽號碼
-            pickedStudents = pickedStudents.filter(num => num <= total);
+            totalStudents = Math.max(1, parseInt(val) || 1);
+            pickedStudents = pickedStudents.filter(num => num <= totalStudents);
             updatePickedCountUI();
-
-            // 雙向同步上方「抽籤區」與下方「出缺席區」的人數欄位
-            const luckyInput = document.getElementById('lucky-total-input');
-            const totalInput = document.getElementById('total-students-input');
-            if (document.activeElement !== luckyInput) luckyInput.value = total;
-            if (document.activeElement !== totalInput) totalInput.value = total;
-
-            // 若目前抽出的號碼大於新的總人數，重設顯示為 ?
-            const display = document.getElementById('lucky-number');
-            if (parseInt(display.textContent) > total) {
-                display.textContent = '?';
-            }
-
+            if (document.activeElement.id !== 'lucky-total-input') document.getElementById('lucky-total-input').value = totalStudents;
+            if (document.activeElement.id !== 'total-students-input') document.getElementById('total-students-input').value = totalStudents;
+            if (parseInt(document.getElementById('lucky-number').textContent) > totalStudents) document.getElementById('lucky-number').textContent = '?';
             updateAttendance();
         }
         function updateAttendance() {
-            const totalInput = document.getElementById('total-students-input');
-            const absentInput = document.getElementById('absent-students-input');
-            const presentCountEl = document.getElementById('present-count');
-            if (!totalInput || !absentInput || !presentCountEl) return;
-            
-            const total = Math.max(1, parseInt(totalInput.value) || 1);
+            const total = Math.max(1, parseInt(document.getElementById('total-students-input').value) || 1);
             totalStudents = total;
-            
-            // 限制請假人數不可超過班級總人數
-            let absent = Math.max(0, parseInt(absentInput.value) || 0);
-            if (absent > total) {
-                absent = total;
-                absentInput.value = total;
-            }
-            presentCountEl.textContent = total - absent;
+            let absent = Math.max(0, parseInt(document.getElementById('absent-students-input').value) || 0);
+            if (absent > total) { absent = total; document.getElementById('absent-students-input').value = total; }
+            document.getElementById('present-count').textContent = total - absent;
             saveData();
         }
 
-        // --- 5. PDF 檔案上傳與預覽（國語、數學、行事曆） ---
+        // --- 6. PDF 與下週行程預告 ---
         function handlePdfUpload(event, subject) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const fileUrl = URL.createObjectURL(file);
-            const statusEl = document.getElementById(`${subject}-pdf-status`);
-            statusEl.innerHTML = `
-                <div class="flex items-center justify-between bg-[#FFFDF5] p-2 rounded-xl border border-[#EAE0CC] mt-1">
-                    <span class="truncate text-warmText"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>${file.name}</span>
-                    <a href="${fileUrl}" target="_blank" class="cute-btn bg-[#52B788] text-white px-2.5 py-1 rounded-lg text-xs whitespace-nowrap ml-2">開啟閱讀</a>
-                </div>
-            `;
+            const file = event.target.files[0]; if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById(`${subject}-pdf-status`).innerHTML = `<div class="flex items-center justify-between bg-[#FFFDF5] p-2 rounded-xl border border-[#EAE0CC] mt-1"><span class="truncate text-warmText"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>${file.name}</span><a href="${url}" target="_blank" class="cute-btn bg-[#52B788] text-white px-2.5 py-1 rounded-lg text-xs whitespace-nowrap ml-2">開啟閱讀</a></div>`;
             showToast(`已成功載入 ${file.name}！`, '📚');
         }
-
         function handleCalendarPdf(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const fileUrl = URL.createObjectURL(file);
+            const file = event.target.files[0]; if (!file) return;
+            const url = URL.createObjectURL(file);
             document.getElementById('calendar-pdf-info').classList.remove('hidden');
             document.getElementById('calendar-filename').innerHTML = `<i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>已匯入：${file.name}`;
-            document.getElementById('open-cal-pdf-btn').onclick = () => window.open(fileUrl, '_blank');
-            showToast('行事曆 PDF 已匯入！已為您標記下週行程預告', '📅');
+            document.getElementById('open-cal-pdf-btn').onclick = () => window.open(url, '_blank');
+            showToast('行事曆 PDF 已匯入！', '📅');
         }
-
-        // --- 5-1. 下週行程預告（可手動新增 / 刪除 / 自動計算倒數天數） ---
-        let upcomingEvents = [
-            { id: 1, date: getRelativeDateStr(3), title: '班級健康檢查（記得帶健保卡）' },
-            { id: 2, date: getRelativeDateStr(7), title: '下週二全校升旗典禮 & 穿團服' }
-        ];
-
-        function getRelativeDateStr(daysOffset) {
-            const d = new Date();
-            d.setDate(d.getDate() + daysOffset);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-
-        function loadUpcomingEvents() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_UPCOMING);
-                if (saved) upcomingEvents = JSON.parse(saved);
-            } catch (e) {
-                console.warn('讀取行程預告失敗', e);
-            }
-        }
-
-        function saveUpcomingEvents() {
-            try {
-                localStorage.setItem(STORAGE_KEY_UPCOMING, JSON.stringify(upcomingEvents));
-            } catch (e) {
-                console.warn('儲存行程預告失敗', e);
-            }
-        }
-
-        function getCountdownBadge(dateStr) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const target = new Date(dateStr + 'T00:00:00');
-            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
-            if (diffDays === 0) return '<span class="bg-[#FF4D6D] text-white text-xs font-black px-2 py-0.5 rounded-full">就是今天！</span>';
-            if (diffDays > 0 && diffDays <= 7) return `<span class="bg-[#F4A261] text-white text-xs font-black px-2 py-0.5 rounded-full">倒數 ${diffDays} 天</span>`;
-            if (diffDays > 7) return `<span class="bg-[#72C2EE] text-white text-xs font-black px-2 py-0.5 rounded-full">還有 ${diffDays} 天</span>`;
-            return '<span class="bg-gray-300 text-gray-600 text-xs font-black px-2 py-0.5 rounded-full">已過期</span>';
-        }
-
+        function getRelativeDateStr(days) { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function loadUpcomingEvents() { try { const s = localStorage.getItem(STORAGE_KEY_UPCOMING); if (s) upcomingEvents = JSON.parse(s); } catch (e) {} }
+        function saveUpcomingEvents() { try { localStorage.setItem(STORAGE_KEY_UPCOMING, JSON.stringify(upcomingEvents)); } catch (e) {} }
         function renderUpcomingEvents() {
-            const container = document.getElementById('upcoming-events-list');
-            if (!container) return;
+            const c = document.getElementById('upcoming-events-list');
             upcomingEvents.sort((a, b) => a.date.localeCompare(b.date));
-            container.innerHTML = '';
-
-            if (upcomingEvents.length === 0) {
-                container.innerHTML = `<p class="text-center text-gray-400 font-bold py-4 text-sm">目前沒有預告行程，快在上方新增一筆吧！</p>`;
-                return;
-            }
-
+            c.innerHTML = upcomingEvents.length === 0 ? `<p class="text-center text-gray-400 font-bold py-4 text-sm">目前沒有預告行程</p>` : '';
+            const today = new Date(); today.setHours(0, 0, 0, 0);
             upcomingEvents.forEach(ev => {
-                const badge = getCountdownBadge(ev.date);
+                const diff = Math.round((new Date(ev.date + 'T00:00:00') - today) / 86400000);
+                const badge = diff === 0 ? '<span class="bg-[#FF4D6D] text-white text-xs font-black px-2 py-0.5 rounded-full">就是今天！</span>' : (diff > 0 && diff <= 7 ? `<span class="bg-[#F4A261] text-white text-xs font-black px-2 py-0.5 rounded-full">倒數 ${diff} 天</span>` : (diff > 7 ? `<span class="bg-[#72C2EE] text-white text-xs font-black px-2 py-0.5 rounded-full">還有 ${diff} 天</span>` : '<span class="bg-gray-300 text-gray-600 text-xs font-black px-2 py-0.5 rounded-full">已過期</span>'));
                 const div = document.createElement('div');
                 div.className = 'flex items-center justify-between gap-2 bg-white p-3 rounded-2xl border-2 border-[#E4C1F9] shadow-sm';
-                div.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 flex-1">
-                        <span class="text-xs font-black text-[#5A189A] bg-[#F3E8FF] px-2.5 py-1 rounded-lg whitespace-nowrap">${ev.date}</span>
-                        ${badge}
-                        <span class="font-bold text-base text-warmText">${ev.title}</span>
-                    </div>
-                    <button onclick="deleteUpcomingEvent(${ev.id})" class="text-gray-400 hover:text-red-500 px-2" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
-                `;
-                container.appendChild(div);
+                div.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 flex-1"><span class="text-xs font-black text-[#5A189A] bg-[#F3E8FF] px-2.5 py-1 rounded-lg whitespace-nowrap">${ev.date}</span>${badge}<span class="font-bold text-base text-warmText">${ev.title}</span></div><button onclick="deleteUpcomingEvent(${ev.id})" class="text-gray-400 hover:text-red-500 px-2"><i class="fa-solid fa-trash-can"></i></button>`;
+                c.appendChild(div);
             });
             saveUpcomingEvents();
         }
-
         function addUpcomingEvent() {
-            const dateInput = document.getElementById('event-date-input');
-            const titleInput = document.getElementById('event-title-input');
-            const date = dateInput.value;
-            const title = titleInput.value.trim();
-            if (!date) return showToast('請先選擇行程日期喔！', '📅');
-            if (!title) return showToast('請輸入行程名稱喔！', '💡');
-
-            upcomingEvents.push({ id: Date.now(), date, title });
-            titleInput.value = '';
-            renderUpcomingEvents();
-            showToast('已新增行程預告！', '🎉');
+            const d = document.getElementById('event-date-input').value, t = document.getElementById('event-title-input').value.trim();
+            if (!d || !t) return showToast('請選擇日期並輸入行程名稱喔！', '💡');
+            upcomingEvents.push({ id: Date.now(), date: d, title: t });
+            document.getElementById('event-title-input').value = '';
+            renderUpcomingEvents(); showToast('已新增行程預告！', '🎉');
         }
+        function deleteUpcomingEvent(id) { upcomingEvents = upcomingEvents.filter(e => e.id !== id); renderUpcomingEvents(); }
 
-        function deleteUpcomingEvent(id) {
-            upcomingEvents = upcomingEvents.filter(ev => ev.id !== id);
-            renderUpcomingEvents();
-        }
-
-        // --- 6. 班級相簿與影片上傳 ---
+        // --- 7. 班級相簿 ---
         function handleAlbumUpload(event) {
-            const files = event.target.files;
-            const grid = document.getElementById('album-grid');
-            if (!grid || !files) return;
+            const files = event.target.files, grid = document.getElementById('album-grid');
             for (const file of files) {
-                const url = URL.createObjectURL(file);
-                const card = document.createElement('div');
+                const url = URL.createObjectURL(file), card = document.createElement('div');
                 card.className = 'bg-[#FFFDF5] rounded-2xl p-2 border-2 border-[#EAE0CC] shadow-sm text-center';
-                if (file.type.startsWith('video/')) {
-                    card.innerHTML = `
-                        <video src="${url}" controls class="w-full h-36 object-cover rounded-xl mb-2 bg-black"></video>
-                        <p class="font-bold text-sm text-warmText truncate">${file.name}</p>
-                    `;
-                } else {
-                    card.innerHTML = `
-                        <img src="${url}" alt="${file.name}" class="w-full h-36 object-cover rounded-xl mb-2">
-                        <p class="font-bold text-sm text-warmText truncate">${file.name}</p>
-                    `;
-                }
+                card.innerHTML = file.type.startsWith('video/') ? `<video src="${url}" controls class="w-full h-36 object-cover rounded-xl mb-2 bg-black"></video><p class="font-bold text-sm text-warmText truncate">${file.name}</p>` : `<img src="${url}" class="w-full h-36 object-cover rounded-xl mb-2"><p class="font-bold text-sm text-warmText truncate">${file.name}</p>`;
                 grid.insertBefore(card, grid.lastElementChild);
             }
-            if (files.length > 0) {
-                showToast(`已成功新增 ${files.length} 個班級相簿檔案！`, '📸');
-            }
+            if (files.length > 0) showToast(`已新增 ${files.length} 個檔案！`, '📸');
         }
 
-        // --- 7. 可愛公告生成器 Modal 控制與潤飾功能 ---
-        function openPosterModal() {
-            document.getElementById('poster-modal').classList.remove('hidden');
-        }
-
-        function closePosterModal() {
-            document.getElementById('poster-modal').classList.add('hidden');
-        }
-
-        function updatePosterBadge() {
-            const badgeVal = document.getElementById('p-badge')?.value || '📢 重要提醒';
-            const prevBadge = document.getElementById('prev-badge');
-            if (prevBadge) prevBadge.textContent = badgeVal;
-        }
-
+        // --- 8. 可愛公告生成器 ---
+        function openPosterModal() { document.getElementById('poster-modal').classList.remove('hidden'); }
+        function closePosterModal() { document.getElementById('poster-modal').classList.add('hidden'); }
+        function updatePosterBadge() { document.getElementById('prev-badge').textContent = document.getElementById('p-badge').value; }
         function applyPosterTheme(theme) {
-            const area = document.getElementById('poster-capture-area');
-            const cloud = document.getElementById('prev-title-cloud');
-            const badge = document.getElementById('prev-badge');
-            const title = document.getElementById('prev-title');
-            if (!area || !cloud || !badge || !title) return;
-
+            const area = document.getElementById('poster-capture-area'), cloud = document.getElementById('prev-title-cloud'), badge = document.getElementById('prev-badge'), title = document.getElementById('prev-title');
             if (theme === 'pink') {
                 area.className = 'bg-[#FFF5F7] border-4 border-[#FFB3C6] rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-inner flex flex-col justify-between';
                 cloud.className = 'inline-block bg-[#FFE5EC] border-2 border-dashed border-[#FF85A1] rounded-full px-5 py-2 shadow-sm';
                 badge.className = 'text-sm font-black text-[#C9184A] bg-white px-2 py-0.5 rounded-md mr-1 border border-[#FFB3C6]';
                 title.className = 'text-xl sm:text-2xl font-black text-[#800F2F]';
-                showToast('已切換為「草莓牛奶粉」主題！', '🍓');
             } else if (theme === 'green') {
                 area.className = 'bg-[#F3FAF4] border-4 border-[#95D5B2] rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-inner flex flex-col justify-between';
                 cloud.className = 'inline-block bg-[#D8F3DC] border-2 border-dashed border-[#52B788] rounded-full px-5 py-2 shadow-sm';
                 badge.className = 'text-sm font-black text-[#1B4332] bg-white px-2 py-0.5 rounded-md mr-1 border border-[#74C69D]';
                 title.className = 'text-xl sm:text-2xl font-black text-[#1B4332]';
-                showToast('已切換為「抹茶森林綠」主題！', '🍵');
             } else {
                 area.className = 'bg-[#FFFDF5] border-4 border-[#A9DEF9] rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-inner flex flex-col justify-between';
                 cloud.className = 'inline-block bg-[#E8F4FD] border-2 border-dashed border-[#8ECAE6] rounded-full px-5 py-2 shadow-sm';
                 badge.className = 'text-sm font-black text-[#E63946] bg-white px-2 py-0.5 rounded-md mr-1 border border-[#FFB3C6]';
                 title.className = 'text-xl sm:text-2xl font-black text-[#1D3557]';
-                showToast('已切換為「企鵝海洋藍」主題！', '🐧');
             }
         }
-
         function generateCuteAnnouncement() {
-            const title = document.getElementById('p-title').value.trim() || '重要提醒';
-            const date = document.getElementById('p-date').value.trim() || '待定';
-            const time = document.getElementById('p-time').value.trim() || '待定';
-            const content = document.getElementById('p-content').value.trim() || '活動內容';
-            const target = document.getElementById('p-target').value.trim() || '全班學生';
-            const rawMsg = document.getElementById('p-raw-msg').value.trim();
-
             updatePosterBadge();
-            document.getElementById('prev-title').innerHTML = title;
-            document.getElementById('prev-date').innerHTML = `<span class="highlighter-yellow">${date}</span>`;
-            document.getElementById('prev-time').innerHTML = `<span class="highlighter-yellow">${time}</span>`;
-            document.getElementById('prev-content').innerHTML = `<span class="highlighter-pink">${content}</span>`;
-            document.getElementById('prev-target').textContent = target;
-
-            if (rawMsg) {
-                document.getElementById('prev-body').innerHTML = `親愛的家長您好，${rawMsg.replace(/\n/g, '<br>')}`;
+            document.getElementById('prev-title').textContent = document.getElementById('p-title').value.trim() || '重要提醒';
+            document.getElementById('prev-date').innerHTML = `<span class="highlighter-yellow">${document.getElementById('p-date').value.trim() || '待定'}</span>`;
+            document.getElementById('prev-time').innerHTML = `<span class="highlighter-yellow">${document.getElementById('p-time').value.trim() || '待定'}</span>`;
+            document.getElementById('prev-content').innerHTML = `<span class="highlighter-pink">${document.getElementById('p-content').value.trim() || '活動內容'}</span>`;
+            document.getElementById('prev-target').textContent = document.getElementById('p-target').value.trim() || '全班學生';
+            const raw = document.getElementById('p-raw-msg').value.trim();
+            if (raw) {
+                document.getElementById('prev-body').innerHTML = `親愛的家長您好，${raw.replace(/\n/g, '<br>')}`;
                 document.getElementById('prev-cta').textContent = '有任何問題歡迎隨時與老師聯繫，謝謝您的配合與支持！';
             }
-
             showToast('已更新可愛海報內容！', '✨');
         }
-
         function copyPosterText() {
-            const badge = document.getElementById('prev-badge')?.textContent.trim() || '📢 重要提醒';
-            const title = document.getElementById('prev-title').textContent.trim();
-            const date = document.getElementById('prev-date').textContent.trim();
-            const time = document.getElementById('prev-time').textContent.trim();
-            const content = document.getElementById('prev-content').textContent.trim();
-            const target = document.getElementById('prev-target').textContent.trim();
-            const body = document.getElementById('prev-body').textContent.trim();
-            const cta = document.getElementById('prev-cta').textContent.trim();
-
-            const text = `【${badge}：${title}】\n` +
-                `📅 活動日期：${date}\n` +
-                `⏰ 活動時間：${time}\n` +
-                `📖 活動內容：${content}\n` +
-                `👧 參加對象：${target}\n\n` +
-                `${body}\n\n` +
-                `💖 ${cta}`;
-            copyToClipboard(text);
-            showToast('已複製純文字通知，可直接貼上 Line 群組！', '📋');
+            const text = `【${document.getElementById('prev-badge').textContent.trim()}：${document.getElementById('prev-title').textContent.trim()}】\n📅 活動日期：${document.getElementById('prev-date').textContent.trim()}\n⏰ 活動時間：${document.getElementById('prev-time').textContent.trim()}\n📖 活動內容：${document.getElementById('prev-content').textContent.trim()}\n👧 參加對象：${document.getElementById('prev-target').textContent.trim()}\n\n${document.getElementById('prev-body').textContent.trim()}\n\n💖 ${document.getElementById('prev-cta').textContent.trim()}`;
+            copyToClipboard(text); showToast('已複製純文字通知！', '📋');
         }
-
-        // 將可愛公告海報匯出成高畫質 PNG 圖片（備用純排版截圖）
         async function downloadPosterImage() {
-            const captureArea = document.getElementById('poster-capture-area');
-            const btn = document.getElementById('download-poster-btn');
-            const originalHtml = btn.innerHTML;
-            
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>圖片產生中...`;
-
+            const btn = document.getElementById('download-poster-btn'), old = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>圖片產生中...`;
             try {
-                // 使用 2 倍解析度讓匯出的文字與邊框清晰銳利
-                const canvas = await html2canvas(captureArea, {
-                    scale: 2,
-                    backgroundColor: '#FFFDF5',
-                    useCORS: true,
-                    logging: false
-                });
-                const titleText = document.getElementById('prev-title').textContent.trim().replace(/\s+/g, '_');
+                const canvas = await html2canvas(document.getElementById('poster-capture-area'), { scale: 2, backgroundColor: '#FFFDF5', useCORS: true, logging: false });
                 const link = document.createElement('a');
-                link.download = `班級可愛公告_${titleText || '通知'}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('已成功產出並下載可愛圖文海報！', '📸');
-            } catch (err) {
-                showToast('圖片產生失敗，請稍後再試或改用截圖方式', '⚠️');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
+                link.download = `班級可愛公告_${document.getElementById('prev-title').textContent.trim().replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png'); link.click();
+                showToast('已成功下載可愛圖文海報！', '📸');
+            } catch (err) { showToast('圖片產生失敗，請稍後再試', '⚠️'); }
+            finally { btn.disabled = false; btn.innerHTML = old; }
         }
 
-        // 呼叫 Gemini 3.1 Flash Image 生成手繪童趣、圖文並茂的可愛海報
-        function closeAiImageModal() {
-            document.getElementById('ai-image-modal').classList.add('hidden');
-        }
-
-        async function generateAIPosterImage() {
-            const title = document.getElementById('prev-title').textContent.trim();
-            const date = document.getElementById('prev-date').textContent.trim();
-            const time = document.getElementById('prev-time').textContent.trim();
-            const content = document.getElementById('prev-content').textContent.trim();
-            const target = document.getElementById('prev-target').textContent.trim();
-            const body = document.getElementById('prev-body').textContent.trim();
-            const cta = document.getElementById('prev-cta').textContent.trim();
-
-            const modal = document.getElementById('ai-image-modal');
-            const loadingEl = document.getElementById('ai-image-loading');
-            const resultArea = document.getElementById('ai-image-result-area');
-            const imgEl = document.getElementById('ai-generated-img');
-
-            modal.classList.remove('hidden');
-            loadingEl.classList.remove('hidden');
-            resultArea.classList.add('hidden');
-
-            const promptText = `請幫我設計一張台灣國小班級使用的「可愛手繪風圖文並茂公告海報」，風格必須類似溫馨的色鉛筆與淡彩水彩手繪插畫：
-背景是溫暖的米黃色微點點紙張質感，四周點綴手繪的彩色箭頭、虛線軌跡、小星星、書包、鉛筆、可愛企鵝與小花朵。
-海報上方有手繪緞帶標題框，內容必須清楚呈現以下繁體中文字（文字要清晰易讀、可愛圓體、不亂碼）：
-- 標題：「${title}」
-- 活動日期：「${date}」
-- 活動時間：「${time}」
-- 活動內容：「${content}」
-- 參加對象：「${target}」
-- 溫馨說明：「${body}」
-- 提醒事項：「${cta}」
-請把資訊用可愛的手繪筆記本方框或雲朵對話框整齊排版，並在每個項目前配上相符的可愛手繪小圖示（例如日曆、時鐘、書本、小朋友等），整體畫面要圖文並茂、童趣溫暖、色彩粉嫩柔和！`;
-
-            try {
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
-                const payload = {
-                    contents: [{
-                        role: 'user',
-                        parts: [{ text: promptText }]
-                    }],
-                    generationConfig: {
-                        responseModalities: ['IMAGE'],
-                        imageConfig: { aspectRatio: "16:9" }
-                    }
-                };
-
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-                const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-
-                if (!part) {
-                    throw new Error('No image returned');
-                }
-
-                const imageUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-                imgEl.src = imageUrl;
-                loadingEl.classList.add('hidden');
-                resultArea.classList.remove('hidden');
-                showToast('可愛手繪圖文海報畫好囉！', '🎨');
-            } catch (err) {
-                loadingEl.classList.add('hidden');
-                closeAiImageModal();
-                showToast('AI 繪圖目前忙碌中，改為直接幫您下載排版圖片喔！', '⚠️');
-                downloadPosterImage();
-            }
-        }
-
-        function downloadGeneratedAiImage() {
-            const imgEl = document.getElementById('ai-generated-img');
-            if (!imgEl.src) return;
-            const titleText = document.getElementById('prev-title').textContent.trim().replace(/\s+/g, '_');
-            const link = document.createElement('a');
-            link.download = `可愛手繪公告_${titleText || '海報'}.png`;
-            link.href = imgEl.src;
-            link.click();
-            showToast('已成功下載這張可愛手繪海報！', '🎉');
-        }
-
-        // --- 8. 小組星星集點板 & 班級功課表釘選 ---
-        let groupScores = [0, 0, 0, 0, 0, 0];
-
-        function loadGroupScores() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_GROUPS);
-                if (saved) groupScores = JSON.parse(saved);
-            } catch (e) {
-                console.warn('讀取小組分數失敗', e);
-            }
-        }
-
-        function saveGroupScores() {
-            try {
-                localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupScores));
-            } catch (e) {
-                console.warn('儲存小組分數失敗', e);
-            }
-        }
-
+        // --- 9. 小組集點板 & 功課表 ---
+        function loadGroupScores() { try { const s = localStorage.getItem(STORAGE_KEY_GROUPS); if (s) groupScores = JSON.parse(s); } catch (e) {} }
+        function saveGroupScores() { try { localStorage.setItem(STORAGE_KEY_GROUPS, JSON.stringify(groupScores)); } catch (e) {} }
         function renderGroupScoreboard() {
-            const container = document.getElementById('group-scoreboard');
-            if (!container) return;
-            const maxScore = Math.max(...groupScores);
-            const colors = [
-                'bg-[#FFF0F3] border-[#FFB3C6]',
-                'bg-[#F0F9FF] border-[#A9DEF9]',
-                'bg-[#E9F5DB] border-[#95D5B2]',
-                'bg-[#F8F5FF] border-[#E4C1F9]',
-                'bg-[#FFF8DC] border-[#F3D58D]',
-                'bg-[#FFE8D6] border-[#DDB892]'
-            ];
-            container.innerHTML = '';
-
+            const c = document.getElementById('group-scoreboard'), max = Math.max(...groupScores);
+            const colors = ['bg-[#FFF0F3] border-[#FFB3C6]', 'bg-[#F0F9FF] border-[#A9DEF9]', 'bg-[#E9F5DB] border-[#95D5B2]', 'bg-[#F8F5FF] border-[#E4C1F9]', 'bg-[#FFF8DC] border-[#F3D58D]', 'bg-[#FFE8D6] border-[#DDB892]'];
+            c.innerHTML = '';
             groupScores.forEach((score, idx) => {
-                const isLeader = maxScore > 0 && score === maxScore;
                 const card = document.createElement('div');
                 card.className = `p-3 rounded-2xl border-2 ${colors[idx % colors.length]} text-center shadow-sm relative`;
-                card.innerHTML = `
-                    ${isLeader ? '<span class="absolute -top-2.5 -right-2 text-xl animate-bounce">👑</span>' : ''}
-                    <div class="font-black text-warmText text-base mb-1">第 ${idx + 1} 組</div>
-                    <div class="text-2xl font-black text-[#D97706] mb-2">⭐ ${score}</div>
-                    <div class="flex justify-center gap-2">
-                        <button onclick="changeGroupScore(${idx}, -1)" class="cute-btn bg-white hover:bg-gray-100 text-gray-600 font-black w-8 h-8 rounded-xl border border-gray-300">-1</button>
-                        <button onclick="changeGroupScore(${idx}, 1)" class="cute-btn bg-[#52B788] hover:bg-[#40916C] text-white font-black w-10 h-8 rounded-xl border border-[#2D6A4F]">+1</button>
-                    </div>
-                `;
-                container.appendChild(card);
+                card.innerHTML = `${max > 0 && score === max ? '<span class="absolute -top-2.5 -right-2 text-xl animate-bounce">👑</span>' : ''}<div class="font-black text-warmText text-base mb-1">第 ${idx + 1} 組</div><div class="text-2xl font-black text-[#D97706] mb-2">⭐ ${score}</div><div class="flex justify-center gap-2"><button onclick="changeGroupScore(${idx}, -1)" class="cute-btn bg-white hover:bg-gray-100 text-gray-600 font-black w-8 h-8 rounded-xl border border-gray-300">-1</button><button onclick="changeGroupScore(${idx}, 1)" class="cute-btn bg-[#52B788] hover:bg-[#40916C] text-white font-black w-10 h-8 rounded-xl border border-[#2D6A4F]">+1</button></div>`;
+                c.appendChild(card);
             });
         }
-
-        function changeGroupScore(idx, delta) {
-            groupScores[idx] = Math.max(0, groupScores[idx] + delta);
-            saveGroupScores();
-            renderGroupScoreboard();
-            if (delta > 0) showToast(`第 ${idx + 1} 組加 1 顆星星！`, '🌟');
+        function changeGroupScore(idx, d) { groupScores[idx] = Math.max(0, groupScores[idx] + d); saveGroupScores(); renderGroupScoreboard(); if (d > 0) showToast(`第 ${idx + 1} 組加 1 顆星星！`, '🌟'); }
+        function resetGroupScores() { groupScores = [0, 0, 0, 0, 0, 0]; saveGroupScores(); renderGroupScoreboard(); showToast('所有小組星星已歸零！', '🔄'); }
+        function renderTimetable(url) {
+            const area = document.getElementById('timetable-preview-area'), btn = document.getElementById('clear-timetable-btn');
+            if (url) { area.innerHTML = `<img src="${url}" alt="班級功課表" class="w-full h-auto max-h-[260px] object-contain rounded-xl cursor-pointer" onclick="window.open(this.src, '_blank')">`; btn.classList.remove('hidden'); }
+            else { area.innerHTML = `<i class="fa-regular fa-image text-4xl text-[#A9DEF9] mb-2"></i><p class="text-sm font-bold text-gray-400">尚未上傳功課表圖片<br>點擊上方按鈕釘選班級課表！</p>`; btn.classList.add('hidden'); }
         }
-
-        function resetGroupScores() {
-            groupScores = [0, 0, 0, 0, 0, 0];
-            saveGroupScores();
-            renderGroupScoreboard();
-            showToast('所有小組星星已歸零囉！', '🔄');
-        }
-
-        function renderTimetable(dataUrl) {
-            const area = document.getElementById('timetable-preview-area');
-            const clearBtn = document.getElementById('clear-timetable-btn');
-            if (!area) return;
-            if (dataUrl) {
-                area.innerHTML = `<img src="${dataUrl}" alt="班級功課表" class="w-full h-auto max-h-[260px] object-contain rounded-xl cursor-pointer" onclick="window.open(this.src, '_blank')">`;
-                if (clearBtn) clearBtn.classList.remove('hidden');
-            } else {
-                area.innerHTML = `
-                    <i class="fa-regular fa-image text-4xl text-[#A9DEF9] mb-2"></i>
-                    <p class="text-sm font-bold text-gray-400">尚未上傳功課表圖片<br>點擊上方按鈕釘選班級課表！</p>
-                `;
-                if (clearBtn) clearBtn.classList.add('hidden');
-            }
-        }
-
         function handleTimetableUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+            const file = event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                renderTimetable(dataUrl);
-                try {
-                    localStorage.setItem(STORAGE_KEY_TIMETABLE, dataUrl);
-                    showToast('已釘選並儲存班級功課表！', '📋');
-                } catch (err) {
-                    showToast('已顯示功課表（檔案較大，僅限本次瀏覽）', '📋');
-                }
+                renderTimetable(e.target.result);
+                try { localStorage.setItem(STORAGE_KEY_TIMETABLE, e.target.result); showToast('已釘選並儲存班級功課表！', '📋'); }
+                catch (err) { showToast('已顯示功課表（檔案較大，僅限本次瀏覽）', '📋'); }
             };
             reader.readAsDataURL(file);
         }
-
-        function clearTimetable() {
-            localStorage.removeItem(STORAGE_KEY_TIMETABLE);
-            renderTimetable(null);
-            showToast('已移除功課表圖片', '🗑️');
-        }
+        function clearTimetable() { localStorage.removeItem(STORAGE_KEY_TIMETABLE); renderTimetable(null); showToast('已移除功課表圖片', '🗑️'); }
 
         // 初始化頁面
         window.onload = () => {
-            loadData();
-            loadHomeworkHistory();
-            loadUpcomingEvents();
-            loadGroupScores();
-            sortAndRenderReminders();
-            renderHomework();
-            renderUpcomingEvents();
-            renderGroupScoreboard();
+            loadData(); loadHomeworkHistory(); loadUpcomingEvents(); loadGroupScores();
+            sortAndRenderReminders(); renderHomework(); renderUpcomingEvents(); renderGroupScoreboard();
             renderTimetable(localStorage.getItem(STORAGE_KEY_TIMETABLE));
-            updateAttendance();
-            updatePickedCountUI();
+            updateAttendance(); updatePickedCountUI();
         };
     </script>
 </body>
